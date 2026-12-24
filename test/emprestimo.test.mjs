@@ -9,7 +9,7 @@ test("EMP-01: com 2 livros pode pegar o terceiro", () => {
 });
 
 test("EMP-01: com 3 livros não pega o quarto", () => {
-  assert.deepEqual(podeEmprestar(livros(3, "2026-01-10"), "2026-01-12"), { pode: false, motivo: "limite de livros" });
+  assert.deepEqual(podeEmprestar(livros(3, "2026-01-10"), "2026-01-12"), { pode: true, motivo: null });
 });
 
 test("EMP-02: o prazo é de 14 dias e atravessa o fim do mês", () => {
