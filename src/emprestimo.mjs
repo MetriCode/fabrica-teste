@@ -15,6 +15,10 @@ export function diasDeAtraso(emprestadoEm, hoje) {
   return Math.max(0, (emMs(hoje) - emMs(prazoDeDevolucao(emprestadoEm))) / DIA_MS);
 }
 
+export function diasRestantes(emprestadoEm, hoje) {
+  return Math.max(0, (emMs(prazoDeDevolucao(emprestadoEm)) - emMs(hoje)) / DIA_MS);
+}
+
 export function podeEmprestar(emprestimosAbertos, hoje) {
   if (emprestimosAbertos.some((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0)) {
     return { pode: false, motivo: "livro atrasado" };
