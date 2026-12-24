@@ -33,6 +33,7 @@ test("aprova um projeto correto", () => {
   const r = verificar(BOM);
   assert.equal(r.codigo, 0, r.saida);
   assert.match(r.saida, /RESULTADO: aprovado/);
+  assert.match(r.saida, /^ok\s+testes \(\d+ ms\)$/m);
 });
 
 for (const [nome, mudanca, motivo] of [
