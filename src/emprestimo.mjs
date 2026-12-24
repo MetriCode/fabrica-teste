@@ -29,6 +29,10 @@ export function podeEmprestar(emprestimosAbertos, hoje) {
   return { pode: true, motivo: null };
 }
 
+export function podeRenovar({ emprestadoEm, renovacoes }, hoje) {
+  return renovacoes === 0 && diasDeAtraso(emprestadoEm, hoje) === 0;
+}
+
 export function multa(emprestadoEm, devolvidoEm) {
   return Math.min(diasDeAtraso(emprestadoEm, devolvidoEm) * MULTA_POR_DIA, TETO_DA_MULTA);
 }
