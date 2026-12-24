@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diasDeAtraso, diasRestantes, multa, podeEmprestar, prazoDeDevolucao } from "../src/emprestimo.mjs";
+import { diasDeAtraso, diasRestantes, multa, podeEmprestar, podeRenovar, prazoDeDevolucao } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -37,6 +37,13 @@ test("EMP-04: a multa chega ao teto com 40 dias e não passa dele", () => {
   assert.equal(multa("2026-01-01", "2026-02-23"), 1950);
   assert.equal(multa("2026-01-01", "2026-02-24"), 2000);
   assert.equal(multa("2026-01-01", "2026-06-01"), 2000);
+});
+
+test("EMP-06: renova no dia do prazo, mas não atrasado nem pela segunda vez", () => {
+  const livro = { emprestadoEm: "2026-01-01", renovacoes: 0 };
+  assert.equal(podeRenovar(livro, "2026-01-15"), true);
+  assert.equal(podeRenovar(livro, "2026-01-16"), false);
+  assert.equal(podeRenovar({ ...livro, renovacoes: 1 }, "2026-01-10"), false);
 });
 
 test("EMP-05: mostra os dias que faltam e nunca fica negativo", () => {
