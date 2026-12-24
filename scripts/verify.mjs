@@ -85,8 +85,9 @@ try {
   const arquivos = arquivosDoGit();
   const problemas = [];
   for (const checagem of [sintaxe, testes, regrasComTeste, segredos]) {
+    const inicio = Date.now();
     const achados = checagem(arquivos);
-    console.log(`${achados.length === 0 ? "ok     " : "FALHOU "} ${checagem.name}`);
+    console.log(`${achados.length === 0 ? "ok     " : "FALHOU "} ${checagem.name} (${Date.now() - inicio} ms)`);
     problemas.push(...achados);
   }
   if (problemas.length > 0) terminar(1, "reprovado", problemas);
