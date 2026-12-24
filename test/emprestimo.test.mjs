@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { diasDeAtraso, multa, podeEmprestar, prazoDeDevolucao } from "../src/emprestimo.mjs";
+
+const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
+
+test("EMP-01: com 2 livros pode pegar o terceiro", () => {
+  assert.deepEqual(podeEmprestar(livros(2, "2026-01-10"), "2026-01-12"), { pode: true, motivo: null });
+});
+
+test("EMP-01: com 3 livros não pega o quarto", () => {
+  assert.deepEqual(podeEmprestar(livros(3, "2026-01-10"), "2026-01-12"), { pode: false, motivo: "limite de livros" });
+});
+
+test("EMP-02: o prazo é de 14 dias e atravessa o fim do mês", () => {
+  assert.equal(prazoDeDevolucao("2026-01-25"), "2026-02-08");
+});
+
+test("EMP-03: no dia do prazo ainda pode pegar outro livro", () => {
+  assert.equal(podeEmprestar(livros(1, "2026-01-01"), "2026-01-15").pode, true);
+});
+
+test("EMP-03: um dia depois do prazo não pega outro livro", () => {
+  assert.deepEqual(podeEmprestar(livros(1, "2026-01-01"), "2026-01-16"), { pode: false, motivo: "livro atrasado" });
+});
+
+test("EMP-04: devolução antecipada não gera atraso nem multa", () => {
+  assert.equal(diasDeAtraso("2026-01-01", "2026-01-05"), 0);
+  assert.equal(multa("2026-01-01", "2026-01-05"), 0);
+});
+
+test("EMP-04: 3 dias de atraso custam 150 centavos", () => {
+  assert.equal(multa("2026-01-01", "2026-01-18"), 150);
+});
+
+test("EMP-04: a multa chega ao teto com 40 dias e não passa dele", () => {
+  assert.equal(multa("2026-01-01", "2026-02-23"), 1950);
+  assert.equal(multa("2026-01-01", "2026-02-24"), 2000);
+  assert.equal(multa("2026-01-01", "2026-06-01"), 2000);
+});

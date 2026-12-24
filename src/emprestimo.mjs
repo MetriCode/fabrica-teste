@@ -1,0 +1,30 @@
+// Regras em docs/specs/emprestimo.md. Datas em texto AAAA-MM-DD; valores em centavos.
+const DIA_MS = 24 * 60 * 60 * 1000;
+const LIMITE_DE_LIVROS = 3;
+const PRAZO_EM_DIAS = 14;
+const MULTA_POR_DIA = 50;
+const TETO_DA_MULTA = 2000;
+
+const emMs = (data) => Date.parse(`${data}T00:00:00Z`);
+
+export function prazoDeDevolucao(emprestadoEm) {
+  return new Date(emMs(emprestadoEm) + PRAZO_EM_DIAS * DIA_MS).toISOString().slice(0, 10);
+}
+
+export function diasDeAtraso(emprestadoEm, hoje) {
+  return Math.max(0, (emMs(hoje) - emMs(prazoDeDevolucao(emprestadoEm))) / DIA_MS);
+}
+
+export function podeEmprestar(emprestimosAbertos, hoje) {
+  if (emprestimosAbertos.some((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0)) {
+    return { pode: false, motivo: "livro atrasado" };
+  }
+  if (emprestimosAbertos.length >= LIMITE_DE_LIVROS) {
+    return { pode: false, motivo: "limite de livros" };
+  }
+  return { pode: true, motivo: null };
+}
+
+export function multa(emprestadoEm, devolvidoEm) {
+  return Math.min(diasDeAtraso(emprestadoEm, devolvidoEm) * MULTA_POR_DIA, TETO_DA_MULTA);
+}

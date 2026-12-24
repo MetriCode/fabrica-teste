@@ -1,0 +1,8 @@
+# Empréstimo de livros (fictício)
+
+Cada regra tem um código fixo. Os testes citam o código, e o `verify` confere que toda regra tem teste.
+
+- **EMP-01:** cada leitor pode ter no máximo 3 livros emprestados ao mesmo tempo.
+- **EMP-02:** o prazo de devolução é de 14 dias corridos, contados da data do empréstimo.
+- **EMP-03:** leitor com livro atrasado não pega outro livro. O dia do prazo ainda não é atraso.
+- **EMP-04:** a multa é de 50 centavos por dia de atraso, com teto de 20 reais por livro.
