@@ -1,0 +1,4 @@
+# Quem altera o juiz precisa da aprovação do dono do repositório.
+/.github/                @MetriCode
+/scripts/                @MetriCode
+/test/verify.test.mjs    @MetriCode
