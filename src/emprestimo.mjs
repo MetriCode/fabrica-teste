@@ -60,6 +60,14 @@ export function multa(emprestadoEm, devolvidoEm, renovadoEm) {
   return Math.min(diasDeAtraso(emprestadoEm, devolvidoEm, renovadoEm) * MULTA_POR_DIA, TETO_DA_MULTA);
 }
 
+// Conta em inteiros e monta o texto à mão: o Intl em pt-BR põe um espaço não separável depois de "R$".
+export function multaEmReais(centavos) {
+  if (!Number.isInteger(centavos) || centavos < 0) throw new Error("valor inválido");
+  const total = BigInt(centavos);
+  const reais = String(total / 100n).replace(/\B(?=(\d{3})+$)/g, ".");
+  return `R$ ${reais},${String(total % 100n).padStart(2, "0")}`;
+}
+
 export function multaTotal(devolucoes) {
   return devolucoes.reduce((soma, d) => soma + multa(d.emprestadoEm, d.devolvidoEm, d.renovadoEm), 0);
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, maioresMultas, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, ultimoDiaParaRenovar, vencemAte } from "../src/emprestimo.mjs";
+import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, maioresMultas, motivoParaNaoRenovar, multa, multaEmReais, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, ultimoDiaParaRenovar, vencemAte } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -202,4 +202,15 @@ test("EMP-03 e EMP-04: resume atrasos com o teto da multa por livro", () => {
   const emprestimos = [...livros(2, "2026-01-01"), ...livros(1, "2026-05-31")];
   assert.deepEqual(situacaoDoLeitor(emprestimos, "2026-06-01"), { abertos: 3, atrasados: 2, multa: 4000, podePegar: false });
   assert.deepEqual(situacaoDoLeitor(livros(1, "2026-01-01"), "2026-01-16"), { abertos: 1, atrasados: 1, multa: 50, podePegar: false });
+});
+
+test("escreve a multa em reais, com milhar, centavos e espaço comum", () => {
+  const casos = [[0, "0,00"], [1, "0,01"], [50, "0,50"], [2000, "20,00"], [99999, "999,99"], [100000, "1.000,00"], [123456, "1.234,56"], [123456789, "1.234.567,89"]];
+  for (const [centavos, texto] of casos) assert.equal(multaEmReais(centavos), `R$\u0020${texto}`);
+});
+
+test("recusa multa negativa ou que não é número inteiro", () => {
+  for (const valor of [-1, 10.5, "50", NaN, Infinity, null, undefined, 50n]) {
+    assert.throws(() => multaEmReais(valor), { message: "valor inválido" });
+  }
 });
