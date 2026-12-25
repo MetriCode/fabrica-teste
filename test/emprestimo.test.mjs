@@ -1,8 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deveAvisarHoje, diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor } from "../src/emprestimo.mjs";
+import { deveAvisarHoje, diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, vencemAte } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
+
+test("EMP-03 e EMP-08: lista quem vence de hoje até o limite, do prazo mais próximo ao mais distante", () => {
+  const atrasado = { leitor: "Ana", emprestadoEm: "2026-03-05" };
+  const venceHoje = { leitor: "Bia", emprestadoEm: "2026-03-06" };
+  const noLimite = { leitor: "Caio", emprestadoEm: "2026-03-09" };
+  const depois = { leitor: "Davi", emprestadoEm: "2026-03-10" };
+  const renovado = { leitor: "Eva", emprestadoEm: "2026-02-01", renovadoEm: "2026-03-07" };
+  const renovadoDepois = { leitor: "Fábio", emprestadoEm: "2026-03-06", renovadoEm: "2026-03-15" };
+  const entrada = [noLimite, atrasado, depois, renovado, renovadoDepois, venceHoje];
+  const copia = [...entrada];
+  assert.deepEqual(vencemAte(entrada, "2026-03-20", 3), [venceHoje, renovado, noLimite]);
+  assert.deepEqual(vencemAte(entrada, "2026-03-20", 0), [venceHoje]);
+  assert.deepEqual(entrada, copia);
+});
+
+test("EMP-08: com o mesmo prazo vigente, mantém a ordem de entrada", () => {
+  const entrada = [
+    { leitor: "Caio", emprestadoEm: "2026-03-08" },
+    { leitor: "Ana", emprestadoEm: "2026-03-01", renovadoEm: "2026-03-08" },
+    { leitor: "Bia", emprestadoEm: "2026-03-08" },
+  ];
+  assert.deepEqual(vencemAte(entrada, "2026-03-20", 3), entrada);
+});
 
 test("EMP-01: com 2 livros pode pegar o terceiro", () => {
   assert.deepEqual(podeEmprestar(livros(2, "2026-01-10"), "2026-01-12"), { pode: true, motivo: null });
