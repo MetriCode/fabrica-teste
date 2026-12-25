@@ -44,6 +44,11 @@ export function podeRenovar(emprestimo, hoje) {
   return emprestimo.renovacoes === 0 && !estaAtrasado(emprestimo, hoje);
 }
 
+// Último dia aceito por podeRenovar (EMP-06): o próprio prazo. Null se já foi renovado.
+export function ultimoDiaParaRenovar(emprestimo) {
+  return emprestimo.renovacoes === 0 ? prazoDeDevolucao(emprestimo.emprestadoEm) : null;
+}
+
 // Devolve null se o livro já estiver atrasado na renovação (EMP-06 não permite renovar).
 // O limite de uma renovação é conferido por podeRenovar.
 export function prazoAposRenovacao(emprestadoEm, renovadoEm) {
