@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao } from "../src/emprestimo.mjs";
+import { diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -89,4 +89,16 @@ test("EMP-01 e EMP-03: diz quantos livros o leitor ainda pode pegar", () => {
   assert.equal(livrosQueAindaPode(livros(4, "2026-01-10"), "2026-01-12"), 0);
   assert.equal(livrosQueAindaPode(livros(1, "2026-01-01"), "2026-01-15"), 2);
   assert.equal(livrosQueAindaPode(livros(1, "2026-01-01"), "2026-01-16"), 0);
+});
+
+test("EMP-01 e EMP-03: resume a situação do leitor sem atraso", () => {
+  assert.deepEqual(situacaoDoLeitor([], "2026-01-12"), { abertos: 0, atrasados: 0, multa: 0, podePegar: true });
+  assert.deepEqual(situacaoDoLeitor(livros(2, "2026-01-01"), "2026-01-15"), { abertos: 2, atrasados: 0, multa: 0, podePegar: true });
+  assert.deepEqual(situacaoDoLeitor(livros(3, "2026-01-10"), "2026-01-12"), { abertos: 3, atrasados: 0, multa: 0, podePegar: false });
+});
+
+test("EMP-03 e EMP-04: resume atrasos com o teto da multa por livro", () => {
+  const emprestimos = [...livros(2, "2026-01-01"), ...livros(1, "2026-05-31")];
+  assert.deepEqual(situacaoDoLeitor(emprestimos, "2026-06-01"), { abertos: 3, atrasados: 2, multa: 4000, podePegar: false });
+  assert.deepEqual(situacaoDoLeitor(livros(1, "2026-01-01"), "2026-01-16"), { abertos: 1, atrasados: 1, multa: 50, podePegar: false });
 });
