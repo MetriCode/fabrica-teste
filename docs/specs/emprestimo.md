@@ -9,3 +9,4 @@ Cada regra tem um código fixo. Os testes citam o código, e o `verify` confere 
 - **EMP-06:** o leitor renova um livro uma única vez, se ele não estiver atrasado.
 - **EMP-05:** o leitor vê quantos dias faltam para o prazo; depois dele, vê zero.
 - **EMP-07:** depois da renovação, o novo prazo é de 14 dias corridos, contados da data da renovação.
+- **EMP-08:** a renovação mantém a data do empréstimo e guarda a data da renovação em um campo separado (`renovadoEm`). Em livro renovado, dias restantes, atraso, multa e bloqueio contam da data da renovação (EMP-07).

@@ -107,6 +107,12 @@ test("RES-06: o limite de livros do empréstimo também vale na retirada", () =>
   assert.throws(() => retirar(livro([], [separado("ana")]), "ana", tres, "2026-01-11"), { message: "limite de livros" });
 });
 
+test("EMP-08: quem renovou e está no novo prazo retira o exemplar reservado", () => {
+  const abertos = [{ emprestadoEm: "2025-12-20", renovadoEm: "2026-01-02", renovacoes: 1 }];
+  const depois = retirar(livro([], [separado("ana")]), "ana", abertos, "2026-01-11");
+  assert.deepEqual(situacoes(depois), [["ana", "retirado", "2026-01-10"]]);
+});
+
 test("RES-07: cancelar o separado passa o exemplar ao próximo", () => {
   const l = congelar(livro([], [separado("ana"), esperando("bia")]));
   const depois = cancelar(l, "ana", "2026-01-11");
