@@ -30,7 +30,8 @@ test("EMP-04: devolução antecipada não gera atraso nem multa", () => {
 });
 
 test("EMP-04: 3 dias de atraso custam 150 centavos", () => {
-  assert.equal(multa("2026-01-01", "2026-01-18"), 150);
+  assert.equal(multa("2026-01-01", "2026-01-16"), 50);
+  assert.equal(multa("2026-01-01", "2026-01-18"), 150); 
 });
 
 test("EMP-04: a multa chega ao teto com 40 dias e não passa dele", () => {
