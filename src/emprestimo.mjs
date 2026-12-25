@@ -70,6 +70,14 @@ export function livrosQueAindaPode(emprestimosAbertos, hoje) {
   return Math.max(0, LIMITE_DE_LIVROS - emprestimosAbertos.length);
 }
 
+// Prazo vigente de hoje até hoje + dias, com os dois extremos; atrasado fica de fora.
+export function vencemAte(emprestimos, hoje, dias) {
+  const faltam = (e) => diasRestantes(e.emprestadoEm, hoje, e.renovadoEm);
+  return emprestimos
+    .filter((e) => !estaAtrasado(e, hoje) && faltam(e) <= dias)
+    .sort((a, b) => faltam(a) - faltam(b));
+}
+
 export function situacaoDoLeitor(emprestimosAbertos, hoje) {
   return {
     abertos: emprestimosAbertos.length,
