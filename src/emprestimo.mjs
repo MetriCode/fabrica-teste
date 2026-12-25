@@ -58,3 +58,12 @@ export function livrosQueAindaPode(emprestimosAbertos, hoje) {
   if (emprestimosAbertos.some((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0)) return 0;
   return Math.max(0, LIMITE_DE_LIVROS - emprestimosAbertos.length);
 }
+
+export function situacaoDoLeitor(emprestimosAbertos, hoje) {
+  return {
+    abertos: emprestimosAbertos.length,
+    atrasados: emprestimosAbertos.filter((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0).length,
+    multa: multaTotal(emprestimosAbertos.map((e) => ({ emprestadoEm: e.emprestadoEm, devolvidoEm: hoje }))),
+    podePegar: podeEmprestar(emprestimosAbertos, hoje).pode,
+  };
+}
