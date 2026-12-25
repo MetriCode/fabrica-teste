@@ -41,6 +41,7 @@ test("EMP-04: a multa chega ao teto com 40 dias e não passa dele", () => {
 
 test("EMP-06: renova no dia do prazo, mas não atrasado nem pela segunda vez", () => {
   const livro = { emprestadoEm: "2026-01-01", renovacoes: 0 };
+  assert.equal(podeRenovar(livro, "2026-01-10"), true);
   assert.equal(podeRenovar(livro, "2026-01-15"), true);
   assert.equal(podeRenovar(livro, "2026-01-16"), false);
   assert.equal(podeRenovar({ ...livro, renovacoes: 1 }, "2026-01-10"), false);
