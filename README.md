@@ -5,7 +5,7 @@ Repositório de **teste**, com um sistema fictício de empréstimo de livros. N�
 Serve para provar uma coisa: código que não passa no `verify` não entra na `main`.
 
 - Rodar a verificação: `npm run verify`
-- Regras do sistema: `docs/specs/emprestimo.md`
+- Regras do sistema: `docs/specs/emprestimo.md` e `docs/specs/reserva.md`
 
 | Resultado do `verify` | Código de saída | Significado |
 |---|---|---|
