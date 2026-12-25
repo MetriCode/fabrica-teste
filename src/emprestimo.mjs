@@ -33,6 +33,13 @@ export function podeRenovar({ emprestadoEm, renovacoes }, hoje) {
   return renovacoes === 0 && diasDeAtraso(emprestadoEm, hoje) === 0;
 }
 
+// Devolve null se o livro já estiver atrasado na renovação (EMP-06 não permite renovar).
+// O limite de uma renovação é conferido por podeRenovar.
+export function prazoAposRenovacao(emprestadoEm, renovadoEm) {
+  if (diasDeAtraso(emprestadoEm, renovadoEm) > 0) return null;
+  return prazoDeDevolucao(renovadoEm);
+}
+
 export function multa(emprestadoEm, devolvidoEm) {
   return Math.min(diasDeAtraso(emprestadoEm, devolvidoEm) * MULTA_POR_DIA, TETO_DA_MULTA);
 }
