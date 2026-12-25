@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor } from "../src/emprestimo.mjs";
+import { deveAvisarHoje, diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -100,6 +100,20 @@ test("EMP-08: depois do novo prazo, atraso, multa e bloqueio contam da renovaç�
   assert.equal(motivoParaNaoRenovar(renovado, "2026-01-25"), "livro atrasado");
   assert.equal(multa("2026-01-01", "2026-01-25", "2026-01-10"), 50);
   assert.equal(multaTotal([{ ...renovado, devolvidoEm: "2026-01-25" }]), 50);
+});
+
+// Todos os dias, de 01/03 a 29/04/2026, em que o aviso sairia.
+const diasDeAviso = (emprestimo) => Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 2, 1 + i)).toISOString().slice(0, 10))
+  .filter((hoje) => deveAvisarHoje(emprestimo, hoje));
+
+test("EMP-09: o aviso sai uma única vez, 2 dias antes do prazo, e nunca com atraso", () => {
+  assert.deepEqual(diasDeAviso({ emprestadoEm: "2026-03-01" }), ["2026-03-13"]);
+});
+
+test("EMP-09: livro renovado é avisado 2 dias antes do novo prazo, não do antigo", () => {
+  assert.deepEqual(diasDeAviso({ emprestadoEm: "2026-03-01", renovadoEm: "2026-03-10" }), ["2026-03-22"]);
+  // Renovado depois do primeiro aviso (13/03): a função passa a apontar só o aviso do novo prazo.
+  assert.deepEqual(diasDeAviso({ emprestadoEm: "2026-03-01", renovadoEm: "2026-03-14" }), ["2026-03-26"]);
 });
 
 test("EMP-01 e EMP-03: diz quantos livros o leitor ainda pode pegar", () => {

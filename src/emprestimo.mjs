@@ -4,6 +4,7 @@ const LIMITE_DE_LIVROS = 3;
 const PRAZO_EM_DIAS = 14;
 const MULTA_POR_DIA = 50;
 const TETO_DA_MULTA = 2000;
+const AVISO_DIAS_ANTES = 2;
 
 const emMs = (data) => Date.parse(`${data}T00:00:00Z`);
 
@@ -22,6 +23,11 @@ const estaAtrasado = (e, hoje) => diasDeAtraso(e.emprestadoEm, hoje, e.renovadoE
 
 export function diasRestantes(emprestadoEm, hoje, renovadoEm) {
   return Math.max(0, (emMs(prazoVigente(emprestadoEm, renovadoEm)) - emMs(hoje)) / DIA_MS);
+}
+
+// Verdadeiro só no dia do aviso do prazo vigente (EMP-09). Com atraso, os dias restantes são zero.
+export function deveAvisarHoje(emprestimo, hoje) {
+  return diasRestantes(emprestimo.emprestadoEm, hoje, emprestimo.renovadoEm) === AVISO_DIAS_ANTES;
 }
 
 export function podeEmprestar(emprestimosAbertos, hoje) {
