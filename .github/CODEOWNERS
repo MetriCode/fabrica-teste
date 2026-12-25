@@ -2,3 +2,4 @@
 /.github/                @MetriCode
 /scripts/                @MetriCode
 /test/verify.test.mjs    @MetriCode
+/docs/specs/             @MetriCode
