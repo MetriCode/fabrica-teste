@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, vencemAte } from "../src/emprestimo.mjs";
+import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, maioresMultas, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, vencemAte } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -171,6 +171,22 @@ test("EMP-01 e EMP-03: resume a situação do leitor sem atraso", () => {
   assert.deepEqual(situacaoDoLeitor([], "2026-01-12"), { abertos: 0, atrasados: 0, multa: 0, podePegar: true });
   assert.deepEqual(situacaoDoLeitor(livros(2, "2026-01-01"), "2026-01-15"), { abertos: 2, atrasados: 0, multa: 0, podePegar: true });
   assert.deepEqual(situacaoDoLeitor(livros(3, "2026-01-10"), "2026-01-12"), { abertos: 3, atrasados: 0, multa: 0, podePegar: false });
+});
+
+test("EMP-04 e EMP-08: lista os leitores com as maiores multas, com desempate por nome e corte", () => {
+  const leitores = [
+    { nome: "bia", emprestimos: [{ emprestadoEm: "2026-03-05", renovadoEm: null }] },
+    { nome: "Sem atraso", emprestimos: [{ emprestadoEm: "2026-01-01", renovadoEm: "2026-03-06" }] },
+    { nome: "Álvaro", emprestimos: [{ emprestadoEm: "2026-01-01", renovadoEm: "2026-03-05" }] },
+    { nome: "Zélia", emprestimos: [{ emprestadoEm: "2026-01-01", renovadoEm: null }, { emprestadoEm: "2026-03-05", renovadoEm: null }] },
+    { nome: "Sem livro", emprestimos: [] },
+  ];
+  const copia = structuredClone(leitores);
+  const todos = [{ nome: "Zélia", multa: 2050 }, { nome: "Álvaro", multa: 50 }, { nome: "bia", multa: 50 }];
+  assert.deepEqual(maioresMultas(leitores, "2026-03-20", 10), todos);
+  assert.deepEqual(maioresMultas(leitores, "2026-03-20", 2), todos.slice(0, 2));
+  assert.deepEqual(maioresMultas(leitores, "2026-03-20", 0), []);
+  assert.deepEqual(leitores, copia);
 });
 
 test("EMP-03 e EMP-04: resume atrasos com o teto da multa por livro", () => {
