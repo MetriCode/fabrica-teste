@@ -12,3 +12,8 @@ export function buscar(livros, texto) {
     })
     .sort((a, b) => normalizar(a.titulo).localeCompare(normalizar(b.titulo), "pt-BR"));
 }
+
+// Cada livro traz também `exemplares` e `emprestados`; só fica quem tem exemplar na estante.
+export function buscarDisponiveis(livros, texto) {
+  return buscar(livros, texto).filter(({ exemplares, emprestados }) => exemplares > emprestados);
+}
