@@ -36,3 +36,7 @@ export function podeRenovar({ emprestadoEm, renovacoes }, hoje) {
 export function multa(emprestadoEm, devolvidoEm) {
   return Math.min(diasDeAtraso(emprestadoEm, devolvidoEm) * MULTA_POR_DIA, TETO_DA_MULTA);
 }
+
+export function multaTotal(devolucoes) {
+  return devolucoes.reduce((soma, d) => soma + multa(d.emprestadoEm, d.devolvidoEm), 0);
+}
