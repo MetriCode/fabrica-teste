@@ -53,3 +53,8 @@ export function motivoParaNaoRenovar({ emprestadoEm, renovacoes }, hoje) {
   if (renovacoes > 0) return "já renovado";
   return null;
 }
+
+export function livrosQueAindaPode(emprestimosAbertos, hoje) {
+  if (emprestimosAbertos.some((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0)) return 0;
+  return Math.max(0, LIMITE_DE_LIVROS - emprestimosAbertos.length);
+}

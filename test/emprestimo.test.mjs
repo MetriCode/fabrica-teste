@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diasDeAtraso, diasRestantes, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao } from "../src/emprestimo.mjs";
+import { diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -80,4 +80,13 @@ test("EMP-06: diz por que não pode renovar", () => {
   assert.equal(motivoParaNaoRenovar(livro, "2026-01-15"), null);
   assert.equal(motivoParaNaoRenovar({ ...livro, renovacoes: 1 }, "2026-01-10"), "já renovado");
   assert.equal(motivoParaNaoRenovar({ ...livro, renovacoes: 1 }, "2026-01-16"), "livro atrasado");
+});
+
+test("EMP-01 e EMP-03: diz quantos livros o leitor ainda pode pegar", () => {
+  assert.equal(livrosQueAindaPode([], "2026-01-12"), 3);
+  assert.equal(livrosQueAindaPode(livros(2, "2026-01-10"), "2026-01-12"), 1);
+  assert.equal(livrosQueAindaPode(livros(3, "2026-01-10"), "2026-01-12"), 0);
+  assert.equal(livrosQueAindaPode(livros(4, "2026-01-10"), "2026-01-12"), 0);
+  assert.equal(livrosQueAindaPode(livros(1, "2026-01-01"), "2026-01-15"), 2);
+  assert.equal(livrosQueAindaPode(livros(1, "2026-01-01"), "2026-01-16"), 0);
 });
