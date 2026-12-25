@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cancelar, conferirVencidas, devolver, podeReservar, reservar, retirar } from "../src/reserva.mjs";
+import { cancelar, conferirVencidas, devolver, podeReservar, posicaoNaFila, reservar, retirar } from "../src/reserva.mjs";
 
 const emprestimo = (leitor, emprestadoEm = "2026-01-01") => ({ leitor, emprestadoEm });
 const esperando = (leitor) => ({ leitor, criadaEm: "2026-01-02", situacao: "esperando", separadoEm: null });
@@ -124,4 +124,18 @@ test("RES-07: cancelar quem espera não separa nada, e sem reserva ativa lança 
   const depois = cancelar(l, "ana", "2026-01-11");
   assert.deepEqual(situacoes(depois), [["ana", "cancelado", null], ["bia", "esperando", null]]);
   assert.throws(() => cancelar(depois, "ana", "2026-01-11"), Error);
+});
+
+test("RES-04: a posição conta só quem ainda espera, na ordem de chegada", () => {
+  const fila = [{ ...esperando("ana"), situacao: "cancelado" }, separado("bia"), esperando("caio"), esperando("ana")];
+  const l = congelar(livro([], fila));
+  assert.deepEqual(["bia", "caio", "ana"].map((leitor) => posicaoNaFila(l, leitor)), [0, 1, 2]);
+});
+
+test("RES-04: sem reserva ativa a posição é null", () => {
+  for (const situacao of ["retirado", "vencido", "cancelado"]) {
+    const l = livro([emprestimo("bia")], [{ ...esperando("ana"), situacao }]);
+    assert.equal(posicaoNaFila(l, "ana"), null, situacao);
+  }
+  assert.equal(posicaoNaFila(livro(), "ana"), null);
 });
