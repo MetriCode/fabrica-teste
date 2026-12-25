@@ -49,7 +49,7 @@ export function multaTotal(devolucoes) {
 }
 
 export function motivoParaNaoRenovar({ emprestadoEm, renovacoes }, hoje) {
-  if (renovacoes > 0) return "já renovado";
   if (diasDeAtraso(emprestadoEm, hoje) > 0) return "livro atrasado";
+  if (renovacoes > 0) return "já renovado";
   return null;
 }

@@ -77,5 +77,7 @@ test("EMP-06: diz por que não pode renovar", () => {
   const livro = { emprestadoEm: "2026-01-01", renovacoes: 0 };
   assert.equal(motivoParaNaoRenovar(livro, "2026-01-10"), null);
   assert.equal(motivoParaNaoRenovar(livro, "2026-01-16"), "livro atrasado");
-  assert.equal(motivoParaNaoRenovar({ ...livro, renovacoes: 1 }, "2026-01-16"), "já renovado");
+  assert.equal(motivoParaNaoRenovar(livro, "2026-01-15"), null);
+  assert.equal(motivoParaNaoRenovar({ ...livro, renovacoes: 1 }, "2026-01-10"), "já renovado");
+  assert.equal(motivoParaNaoRenovar({ ...livro, renovacoes: 1 }, "2026-01-16"), "livro atrasado");
 });
