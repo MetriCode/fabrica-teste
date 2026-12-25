@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deveAvisarHoje, diasDeAtraso, diasRestantes, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, vencemAte } from "../src/emprestimo.mjs";
+import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, vencemAte } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -137,6 +137,25 @@ test("EMP-09: livro renovado é avisado 2 dias antes do novo prazo, não do anti
   assert.deepEqual(diasDeAviso({ emprestadoEm: "2026-03-01", renovadoEm: "2026-03-10" }), ["2026-03-22"]);
   // Renovado depois do primeiro aviso (13/03): a função passa a apontar só o aviso do novo prazo.
   assert.deepEqual(diasDeAviso({ emprestadoEm: "2026-03-01", renovadoEm: "2026-03-14" }), ["2026-03-26"]);
+});
+
+test("EMP-03, EMP-04 e EMP-08: o extrato mostra só os livros com atraso, na ordem, com o teto por livro", () => {
+  const devolucoes = [
+    { titulo: "No teto", emprestadoEm: "2026-03-01", devolvidoEm: "2026-04-25" },
+    { titulo: "No dia do prazo", emprestadoEm: "2026-03-01", devolvidoEm: "2026-03-15" },
+    { titulo: "Renovado atrasado", emprestadoEm: "2026-03-01", renovadoEm: "2026-03-10", devolvidoEm: "2026-03-25" },
+    { titulo: "Renovado no prazo", emprestadoEm: "2026-03-01", renovadoEm: "2026-03-10", devolvidoEm: "2026-03-24" },
+  ];
+  const extrato = extratoDaMulta(devolucoes);
+  assert.deepEqual(extrato, {
+    linhas: [
+      { titulo: "No teto", dias: 41, valor: 2000 },
+      { titulo: "Renovado atrasado", dias: 1, valor: 50 },
+    ],
+    total: 2050,
+  });
+  assert.equal(extrato.total, multaTotal(devolucoes));
+  assert.deepEqual(extratoDaMulta([]), { linhas: [], total: 0 });
 });
 
 test("EMP-01 e EMP-03: diz quantos livros o leitor ainda pode pegar", () => {
