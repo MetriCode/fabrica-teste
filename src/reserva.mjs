@@ -66,3 +66,11 @@ export function cancelar(livro, leitor, hoje) {
   const cancelado = mudar(livro, reserva, { situacao: "cancelado" });
   return reserva.situacao === "separado" ? separarProximo(cancelado, hoje) : cancelado;
 }
+
+// 0 = exemplar separado; 1, 2, ... = lugar entre os que ainda esperam; null = sem reserva ativa.
+export function posicaoNaFila(livro, leitor) {
+  const reserva = livro.reservas.find((r) => r.leitor === leitor && ativa(r));
+  if (!reserva) return null;
+  if (reserva.situacao === "separado") return 0;
+  return livro.reservas.filter((r) => r.situacao === "esperando").indexOf(reserva) + 1;
+}
