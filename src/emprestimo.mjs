@@ -59,6 +59,18 @@ export function multaTotal(devolucoes) {
   return devolucoes.reduce((soma, d) => soma + multa(d.emprestadoEm, d.devolvidoEm, d.renovadoEm), 0);
 }
 
+// Só os livros com atraso, na ordem em que vieram.
+export function extratoDaMulta(devolucoes) {
+  const linhas = devolucoes
+    .map((d) => ({
+      titulo: d.titulo,
+      dias: diasDeAtraso(d.emprestadoEm, d.devolvidoEm, d.renovadoEm),
+      valor: multa(d.emprestadoEm, d.devolvidoEm, d.renovadoEm),
+    }))
+    .filter((linha) => linha.dias > 0);
+  return { linhas, total: multaTotal(devolucoes) };
+}
+
 export function motivoParaNaoRenovar(emprestimo, hoje) {
   if (estaAtrasado(emprestimo, hoje)) return "livro atrasado";
   if (emprestimo.renovacoes > 0) return "já renovado";
