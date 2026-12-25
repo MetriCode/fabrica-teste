@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buscar } from "../src/acervo.mjs";
+import { buscar, buscarDisponiveis } from "../src/acervo.mjs";
 
 const livro = (titulo, autor = "Ana") => ({ titulo, autor });
 const titulos = (livros) => livros.map((l) => l.titulo);
@@ -38,6 +38,20 @@ test("resultado vem por título, sem diferenciar acento e maiúscula", () => {
 test("títulos iguais, a menos de acento e maiúscula, ficam na ordem em que vieram", () => {
   const livros = [livro("Órfãos", "Ana 1"), livro("orfaos", "Ana 2"), livro("ORFÃOS", "Ana 3")];
   assert.deepEqual(buscar(livros, "ana"), livros);
+});
+
+test("busca de disponíveis só traz quem tem exemplar na estante, pelas regras da busca", () => {
+  const com = (titulo, exemplares, emprestados) => ({ ...livro(titulo), exemplares, emprestados });
+  const livros = Object.freeze([
+    com("Zebra", 3, 2),
+    com("Sem Sobra", 2, 2),
+    com("Sem Exemplar", 0, 0),
+    com("Emprestado a Mais", 1, 2),
+    com("Água Viva", 1, 0),
+  ]);
+  assert.deepEqual(titulos(buscarDisponiveis(livros, "ANA")), ["Água Viva", "Zebra"]);
+  assert.deepEqual(titulos(buscarDisponiveis(livros, "zeb")), ["Zebra"]);
+  assert.deepEqual(buscarDisponiveis(livros, "  "), []);
 });
 
 test("busca não altera a lista recebida", () => {
