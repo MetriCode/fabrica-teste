@@ -1,6 +1,6 @@
 // Regras em docs/specs/emprestimo.md. Datas em texto AAAA-MM-DD; valores em centavos.
 const DIA_MS = 24 * 60 * 60 * 1000;
-const LIMITE_DE_LIVROS = 3;
+const LIMITE_DE_LIVROS = 3; // EMP-01
 const PRAZO_EM_DIAS = 14;
 const MULTA_POR_DIA = 50;
 const TETO_DA_MULTA = 2000;
