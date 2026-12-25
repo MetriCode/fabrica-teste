@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, vencemAte } from "../src/emprestimo.mjs";
+import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, motivoParaNaoRenovar, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, ultimoDiaParaRenovar, vencemAte } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -79,6 +79,15 @@ test("EMP-06: renova no dia do prazo, mas não atrasado nem pela segunda vez", (
   assert.equal(podeRenovar(livro, "2026-01-15"), true);
   assert.equal(podeRenovar(livro, "2026-01-16"), false);
   assert.equal(podeRenovar({ ...livro, renovacoes: 1 }, "2026-01-10"), false);
+});
+
+test("EMP-02 e EMP-06: o último dia para renovar é o do prazo, e não existe depois de renovado", () => {
+  const livro = { emprestadoEm: "2026-12-25", renovacoes: 0 };
+  const ultimoDia = ultimoDiaParaRenovar(livro);
+  assert.equal(ultimoDia, "2027-01-08");
+  assert.equal(podeRenovar(livro, ultimoDia), true);
+  assert.equal(podeRenovar(livro, "2027-01-09"), false);
+  assert.equal(ultimoDiaParaRenovar({ ...livro, renovadoEm: "2027-01-02", renovacoes: 1 }), null);
 });
 
 test("EMP-07: novo prazo depois da renovação, o novo prazo é de 14 dias a partir da renovação", () => {
