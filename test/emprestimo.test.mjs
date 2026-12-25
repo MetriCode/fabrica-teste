@@ -58,12 +58,12 @@ test("EMP-06: renova no dia do prazo, mas não atrasado nem pela segunda vez", (
   assert.equal(podeRenovar({ ...livro, renovacoes: 1 }, "2026-01-10"), false);
 });
 
-test("EMP-06: novo prazo depois da renovação, o novo prazo é de 14 dias a partir da renovação", () => {
+test("EMP-07: novo prazo depois da renovação, o novo prazo é de 14 dias a partir da renovação", () => {
   assert.equal(prazoAposRenovacao("2026-01-01", "2026-01-10"), "2026-01-24");
   assert.equal(prazoAposRenovacao("2026-01-01", "2026-01-15"), "2026-01-29");
 });
 
-test("EMP-06: novo prazo depois da renovação, renovação com o livro atrasado não tem novo prazo", () => {
+test("EMP-07: novo prazo depois da renovação, renovação com o livro atrasado não tem novo prazo", () => {
   assert.equal(prazoAposRenovacao("2026-01-01", "2026-01-16"), null);
 });
 

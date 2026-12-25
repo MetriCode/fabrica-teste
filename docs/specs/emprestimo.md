@@ -8,3 +8,4 @@ Cada regra tem um código fixo. Os testes citam o código, e o `verify` confere 
 - **EMP-04:** a multa é de 50 centavos por dia de atraso, com teto de 20 reais por livro.
 - **EMP-06:** o leitor renova um livro uma única vez, se ele não estiver atrasado.
 - **EMP-05:** o leitor vê quantos dias faltam para o prazo; depois dele, vê zero.
+- **EMP-07:** depois da renovação, o novo prazo é de 14 dias corridos, contados da data da renovação.
