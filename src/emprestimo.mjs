@@ -47,3 +47,9 @@ export function multa(emprestadoEm, devolvidoEm) {
 export function multaTotal(devolucoes) {
   return devolucoes.reduce((soma, d) => soma + multa(d.emprestadoEm, d.devolvidoEm), 0);
 }
+
+export function motivoParaNaoRenovar({ emprestadoEm, renovacoes }, hoje) {
+  if (diasDeAtraso(emprestadoEm, hoje) > 0) return "livro atrasado";
+  if (renovacoes > 0) return "já renovado";
+  return null;
+}
