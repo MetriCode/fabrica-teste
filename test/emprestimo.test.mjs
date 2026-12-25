@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diasDeAtraso, diasRestantes, multa, multaTotal, podeEmprestar, podeRenovar, prazoDeDevolucao } from "../src/emprestimo.mjs";
+import { diasDeAtraso, diasRestantes, multa, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -56,6 +56,15 @@ test("EMP-06: renova no dia do prazo, mas não atrasado nem pela segunda vez", (
   assert.equal(podeRenovar(livro, "2026-01-15"), true);
   assert.equal(podeRenovar(livro, "2026-01-16"), false);
   assert.equal(podeRenovar({ ...livro, renovacoes: 1 }, "2026-01-10"), false);
+});
+
+test("EMP-06: o novo prazo é de 14 dias a partir da renovação", () => {
+  assert.equal(prazoAposRenovacao("2026-01-01", "2026-01-10"), "2026-01-24");
+  assert.equal(prazoAposRenovacao("2026-01-01", "2026-01-15"), "2026-01-29");
+});
+
+test("EMP-06: renovação com o livro atrasado não tem novo prazo", () => {
+  assert.equal(prazoAposRenovacao("2026-01-01", "2026-01-16"), null);
 });
 
 test("EMP-05: mostra os dias que faltam e nunca fica negativo", () => {
