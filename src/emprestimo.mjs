@@ -90,6 +90,15 @@ export function vencemAte(emprestimos, hoje, dias) {
     .sort((a, b) => faltam(a) - faltam(b));
 }
 
+// Multa de quem devolvesse tudo hoje; empate pelo nome, sem diferenciar acento nem maiúscula.
+export function maioresMultas(leitores, hoje, quantos) {
+  return leitores
+    .map(({ nome, emprestimos }) => ({ nome, multa: situacaoDoLeitor(emprestimos, hoje).multa }))
+    .filter((leitor) => leitor.multa > 0)
+    .sort((a, b) => b.multa - a.multa || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }))
+    .slice(0, quantos);
+}
+
 export function situacaoDoLeitor(emprestimosAbertos, hoje) {
   return {
     abertos: emprestimosAbertos.length,
