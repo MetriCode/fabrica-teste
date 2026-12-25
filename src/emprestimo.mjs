@@ -21,8 +21,14 @@ export function diasDeAtraso(emprestadoEm, hoje, renovadoEm) {
 
 const estaAtrasado = (e, hoje) => diasDeAtraso(e.emprestadoEm, hoje, e.renovadoEm) > 0;
 
+// Visão do balcão: negativo com o prazo vencido (EMP-10).
+export function diasParaDevolver({ emprestadoEm, renovadoEm }, hoje) {
+  return (emMs(prazoVigente(emprestadoEm, renovadoEm)) - emMs(hoje)) / DIA_MS;
+}
+
+// Visão do leitor: nunca negativo (EMP-05).
 export function diasRestantes(emprestadoEm, hoje, renovadoEm) {
-  return Math.max(0, (emMs(prazoVigente(emprestadoEm, renovadoEm)) - emMs(hoje)) / DIA_MS);
+  return Math.max(0, diasParaDevolver({ emprestadoEm, renovadoEm }, hoje));
 }
 
 // Verdadeiro só no dia do aviso do prazo vigente (EMP-09). Com atraso, os dias restantes são zero.

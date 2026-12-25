@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deveAvisarHoje, diasDeAtraso, diasRestantes, extratoDaMulta, livrosQueAindaPode, maioresMultas, motivoParaNaoRenovar, multa, multaEmReais, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, ultimoDiaParaRenovar, vencemAte } from "../src/emprestimo.mjs";
+import { deveAvisarHoje, diasDeAtraso, diasParaDevolver, diasRestantes, extratoDaMulta, livrosQueAindaPode, maioresMultas, motivoParaNaoRenovar, multa, multaEmReais, multaTotal, podeEmprestar, podeRenovar, prazoAposRenovacao, prazoDeDevolucao, situacaoDoLeitor, ultimoDiaParaRenovar, vencemAte } from "../src/emprestimo.mjs";
 
 const livros = (quantos, emprestadoEm) => Array.from({ length: quantos }, () => ({ emprestadoEm }));
 
@@ -103,6 +103,18 @@ test("EMP-05: mostra os dias que faltam e nunca fica negativo", () => {
   assert.equal(diasRestantes("2026-01-01", "2026-01-05"), 10);
   assert.equal(diasRestantes("2026-01-01", "2026-01-15"), 0);
   assert.equal(diasRestantes("2026-01-01", "2026-02-01"), 0);
+});
+
+test("EMP-10: o balcão vê os dias que faltam, zero no dia do prazo e negativo no atraso", () => {
+  const livro = { emprestadoEm: "2026-03-01", renovadoEm: null };
+  const casos = [["2026-03-01", 14], ["2026-03-14", 1], ["2026-03-15", 0], ["2026-03-16", -1], ["2026-03-20", -5]];
+  for (const [hoje, dias] of casos) assert.equal(diasParaDevolver(livro, hoje), dias);
+});
+
+test("EMP-10 e EMP-08: em livro renovado, o balcão conta do novo prazo", () => {
+  const livro = { emprestadoEm: "2026-03-01", renovadoEm: "2026-03-10" };
+  const casos = [["2026-03-16", 8], ["2026-03-24", 0], ["2026-03-27", -3]];
+  for (const [hoje, dias] of casos) assert.equal(diasParaDevolver(livro, hoje), dias);
 });
 
 test("EMP-06: diz por que não pode renovar", () => {
