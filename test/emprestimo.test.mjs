@@ -82,6 +82,26 @@ test("EMP-06: diz por que não pode renovar", () => {
   assert.equal(motivoParaNaoRenovar({ ...livro, renovacoes: 1 }, "2026-01-16"), "livro atrasado");
 });
 
+const renovado = { emprestadoEm: "2026-01-01", renovadoEm: "2026-01-10", renovacoes: 1 };
+
+test("EMP-08: livro renovado não aparece atrasado no balcão nem bloqueia o leitor", () => {
+  assert.deepEqual(situacaoDoLeitor([renovado], "2026-01-20"), { abertos: 1, atrasados: 0, multa: 0, podePegar: true });
+  assert.deepEqual(podeEmprestar([renovado], "2026-01-24"), { pode: true, motivo: null });
+  assert.equal(livrosQueAindaPode([renovado], "2026-01-20"), 2);
+  assert.equal(motivoParaNaoRenovar(renovado, "2026-01-20"), "já renovado");
+  assert.equal(diasRestantes("2026-01-01", "2026-01-20", "2026-01-10"), 4);
+  assert.equal(diasDeAtraso("2026-01-01", "2026-01-20", "2026-01-10"), 0);
+});
+
+test("EMP-08: depois do novo prazo, atraso, multa e bloqueio contam da renovação", () => {
+  assert.deepEqual(situacaoDoLeitor([renovado], "2026-01-25"), { abertos: 1, atrasados: 1, multa: 50, podePegar: false });
+  assert.deepEqual(podeEmprestar([renovado], "2026-01-25"), { pode: false, motivo: "livro atrasado" });
+  assert.equal(livrosQueAindaPode([renovado], "2026-01-25"), 0);
+  assert.equal(motivoParaNaoRenovar(renovado, "2026-01-25"), "livro atrasado");
+  assert.equal(multa("2026-01-01", "2026-01-25", "2026-01-10"), 50);
+  assert.equal(multaTotal([{ ...renovado, devolvidoEm: "2026-01-25" }]), 50);
+});
+
 test("EMP-01 e EMP-03: diz quantos livros o leitor ainda pode pegar", () => {
   assert.equal(livrosQueAindaPode([], "2026-01-12"), 3);
   assert.equal(livrosQueAindaPode(livros(2, "2026-01-10"), "2026-01-12"), 1);

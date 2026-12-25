@@ -11,16 +11,21 @@ export function prazoDeDevolucao(emprestadoEm) {
   return new Date(emMs(emprestadoEm) + PRAZO_EM_DIAS * DIA_MS).toISOString().slice(0, 10);
 }
 
-export function diasDeAtraso(emprestadoEm, hoje) {
-  return Math.max(0, (emMs(hoje) - emMs(prazoDeDevolucao(emprestadoEm))) / DIA_MS);
+// Em livro renovado, o prazo conta da renovação (EMP-08).
+const prazoVigente = (emprestadoEm, renovadoEm) => prazoDeDevolucao(renovadoEm ?? emprestadoEm);
+
+export function diasDeAtraso(emprestadoEm, hoje, renovadoEm) {
+  return Math.max(0, (emMs(hoje) - emMs(prazoVigente(emprestadoEm, renovadoEm))) / DIA_MS);
 }
 
-export function diasRestantes(emprestadoEm, hoje) {
-  return Math.max(0, (emMs(prazoDeDevolucao(emprestadoEm)) - emMs(hoje)) / DIA_MS);
+const estaAtrasado = (e, hoje) => diasDeAtraso(e.emprestadoEm, hoje, e.renovadoEm) > 0;
+
+export function diasRestantes(emprestadoEm, hoje, renovadoEm) {
+  return Math.max(0, (emMs(prazoVigente(emprestadoEm, renovadoEm)) - emMs(hoje)) / DIA_MS);
 }
 
 export function podeEmprestar(emprestimosAbertos, hoje) {
-  if (emprestimosAbertos.some((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0)) {
+  if (emprestimosAbertos.some((e) => estaAtrasado(e, hoje))) {
     return { pode: false, motivo: "livro atrasado" };
   }
   if (emprestimosAbertos.length >= LIMITE_DE_LIVROS) {
@@ -29,8 +34,8 @@ export function podeEmprestar(emprestimosAbertos, hoje) {
   return { pode: true, motivo: null };
 }
 
-export function podeRenovar({ emprestadoEm, renovacoes }, hoje) {
-  return renovacoes === 0 && diasDeAtraso(emprestadoEm, hoje) === 0;
+export function podeRenovar(emprestimo, hoje) {
+  return emprestimo.renovacoes === 0 && !estaAtrasado(emprestimo, hoje);
 }
 
 // Devolve null se o livro já estiver atrasado na renovação (EMP-06 não permite renovar).
@@ -40,30 +45,30 @@ export function prazoAposRenovacao(emprestadoEm, renovadoEm) {
   return prazoDeDevolucao(renovadoEm);
 }
 
-export function multa(emprestadoEm, devolvidoEm) {
-  return Math.min(diasDeAtraso(emprestadoEm, devolvidoEm) * MULTA_POR_DIA, TETO_DA_MULTA);
+export function multa(emprestadoEm, devolvidoEm, renovadoEm) {
+  return Math.min(diasDeAtraso(emprestadoEm, devolvidoEm, renovadoEm) * MULTA_POR_DIA, TETO_DA_MULTA);
 }
 
 export function multaTotal(devolucoes) {
-  return devolucoes.reduce((soma, d) => soma + multa(d.emprestadoEm, d.devolvidoEm), 0);
+  return devolucoes.reduce((soma, d) => soma + multa(d.emprestadoEm, d.devolvidoEm, d.renovadoEm), 0);
 }
 
-export function motivoParaNaoRenovar({ emprestadoEm, renovacoes }, hoje) {
-  if (diasDeAtraso(emprestadoEm, hoje) > 0) return "livro atrasado";
-  if (renovacoes > 0) return "já renovado";
+export function motivoParaNaoRenovar(emprestimo, hoje) {
+  if (estaAtrasado(emprestimo, hoje)) return "livro atrasado";
+  if (emprestimo.renovacoes > 0) return "já renovado";
   return null;
 }
 
 export function livrosQueAindaPode(emprestimosAbertos, hoje) {
-  if (emprestimosAbertos.some((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0)) return 0;
+  if (emprestimosAbertos.some((e) => estaAtrasado(e, hoje))) return 0;
   return Math.max(0, LIMITE_DE_LIVROS - emprestimosAbertos.length);
 }
 
 export function situacaoDoLeitor(emprestimosAbertos, hoje) {
   return {
     abertos: emprestimosAbertos.length,
-    atrasados: emprestimosAbertos.filter((e) => diasDeAtraso(e.emprestadoEm, hoje) > 0).length,
-    multa: multaTotal(emprestimosAbertos.map((e) => ({ emprestadoEm: e.emprestadoEm, devolvidoEm: hoje }))),
+    atrasados: emprestimosAbertos.filter((e) => estaAtrasado(e, hoje)).length,
+    multa: multaTotal(emprestimosAbertos.map((e) => ({ ...e, devolvidoEm: hoje }))),
     podePegar: podeEmprestar(emprestimosAbertos, hoje).pode,
   };
 }
