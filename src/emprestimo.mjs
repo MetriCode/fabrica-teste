@@ -40,7 +40,7 @@ export function podeEmprestar(emprestimosAbertos, hoje) {
   if (emprestimosAbertos.some((e) => estaAtrasado(e, hoje))) {
     return { pode: false, motivo: "livro atrasado" };
   }
-  if (emprestimosAbertos.length >= LIMITE_DE_LIVROS) {
+  if (emprestimosAbertos.length > LIMITE_DE_LIVROS) {
     return { pode: false, motivo: "limite de livros" };
   }
   return { pode: true, motivo: null };
